@@ -29,6 +29,13 @@ It is tiny, but it only renders inside McQuilter, because only McQuilter
 knows what `ohio-star` geometry is. Use it for editing, for
 `$XDG_CONFIG/mcquilter/quilts/`, and for the simulator's share link.
 
+Two fields are optional and backward compatible — older files omit them
+and load with the defaults:
+- `blockSizeInches` (default 12): finished size of one block.
+- `blockRotations` (e.g. `{"0,1": 90}`): per-block rotations set by the
+  simulator's Rotate tool. A per-block rotation wins over `rotationMode`
+  for that block only.
+
 A palette on its own is `mcquilter.palette.v1`:
 
 ```json

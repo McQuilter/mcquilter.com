@@ -18,7 +18,7 @@
 // document (the simulator does this), so geometry cannot drift from the
 // block library. The validator checks the shape, not the artistry.
 // ---------------------------------------------------------------------------
-import { BLOCK_MAP, QuiltDoc, rotatePieces } from "./quilts";
+import { BLOCK_MAP, QuiltDoc, brickOffset, effectiveBlockSize, layoutMetrics, rotatePieces, rotationFor } from "./quilts";
 
 // Site base path at build time (NEXT_PUBLIC_BASE_PATH), e.g.
 // "/mcquilter.com" on GitHub project Pages, "" at a domain root.
@@ -71,7 +71,7 @@ export type FullQuiltDoc = {
   rows: number;
   cols: number;
   layout: QuiltDoc["layout"];
-  /** Finished size at 12" blocks, the usual quilting shorthand. */
+  /** Finished size in inches, including sashing and border, at the quilt's block size. */
   finishedSizeInches: { width: number; height: number };
   cell: number;
   viewBox: string;
@@ -88,17 +88,6 @@ export type FullQuiltDoc = {
   source: QuiltDoc;
 };
 
-function hash2(r: number, c: number): number {
-  let h = r * 374761393 + c * 668265263;
-  h = (h ^ (h >> 13)) * 1274126177;
-  return ((h ^ (h >> 16)) >>> 0) % 4;
-}
-function rotationFor(q: QuiltDoc, r: number, c: number): number {
-  if (q.rotationMode === "checker") return ((r + c) % 2) * 90;
-  if (q.rotationMode === "pinwheel") return (r % 2 === 0 ? (c % 2 === 0 ? 0 : 90) : (c % 2 === 0 ? 270 : 180));
-  if (q.rotationMode === "random") return hash2(r, c) * 90;
-  return 0;
-}
 function fmt(n: number): number { return Math.round(n * 100) / 100; }
 function pathOf(points: [number, number][]): string {
   return "M" + points.map(([x, y]) => `${fmt(x)},${fmt(y)}`).join(" L") + " Z";
@@ -127,13 +116,9 @@ function patternDefSvg(id: string, color: string, pattern: string, patternUrl?: 
 export function buildFullQuilt(q: QuiltDoc): FullQuiltDoc {
   const block = BLOCK_MAP.get(q.block);
   if (!block) throw new Error(`Unknown block: ${q.block}`);
-  // Mirror components/QuiltSvg.tsx exactly: cell 100, same sash/border math.
+  // Mirror components/QuiltSvg.tsx exactly: same shared layout math.
   const cell = 100;
-  const sash = q.layout === "sashing" ? Math.max(6, cell * 0.12) : 0;
-  const border = 10;
-  const step = cell + sash;
-  const W = q.cols * step + sash + border * 2;
-  const H = q.rows * step + sash + border * 2;
+  const { sash, border, step, width: W, height: H } = layoutMetrics(q, cell);
   const borderColor = q.borderColor || "#111111";
   const sashingColor = q.sashingColor || "#ffffff";
 
@@ -142,11 +127,10 @@ export function buildFullQuilt(q: QuiltDoc): FullQuiltDoc {
   for (let r = 0; r < q.rows; r++) {
     for (let c = 0; c < q.cols; c++) {
       const plain = q.layout === "alternating" && (r + c) % 2 === 1;
-      const brickOffset = q.layout === "brick" && r % 2 === 1 ? -cell / 2 : 0;
-      const x0 = border + sash + c * step + brickOffset;
+      const x0 = border + sash + c * step + brickOffset(q, r, cell);
       const y0 = border + sash + r * step;
       if (plain) {
-        const slot = 1;
+        const slot = q.overrides?.[`${r},${c},0`] ?? 1;
         const slotDef = q.palette[slot % q.palette.length];
         blocks.push({ row: r, col: c, rotation: 0, plain: true, pieces: [{
           index: 0, slot, points: [[fmt(x0), fmt(y0)], [fmt(x0 + cell), fmt(y0)], [fmt(x0 + cell), fmt(y0 + cell)], [fmt(x0), fmt(y0 + cell)]],
@@ -204,11 +188,18 @@ export function buildFullQuilt(q: QuiltDoc): FullQuiltDoc {
   const polys = blocks.flatMap((b) => b.pieces.map((p) =>
     `<polygon points="${p.points.map(([x, y]) => `${x},${y}`).join(" ")}" fill="${p.fill}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>`)).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${q.name}"><defs>${defs}</defs><rect x="0" y="0" width="${W}" height="${H}" fill="${borderColor}"/><rect x="${border}" y="${border}" width="${W - border * 2}" height="${H - border * 2}" fill="${q.layout === "sashing" ? sashingColor : q.palette[1 % q.palette.length]?.color || "#fff"}"/>${polys}</svg>`;
+  // Finished size now honours block size, sashing and border — previously
+  // it was always cols*12 × rows*12, even with sashing or a 6" block.
+  const bs = effectiveBlockSize(q);
+  const sashIn = q.layout === "sashing" ? 0.12 * bs : 0;
+  const borderIn = 0.125 * bs;
+  const finishedW = q.cols * bs + (q.layout === "sashing" ? (q.cols + 1) * sashIn : 0) + borderIn * 2;
+  const finishedH = q.rows * bs + (q.layout === "sashing" ? (q.rows + 1) * sashIn : 0) + borderIn * 2;
   return {
     schema: "mcquilter.quilt-full.v1",
     id: q.id, name: q.name, author: q.author, license: q.license, created: q.created,
     block: q.block, rows: q.rows, cols: q.cols, layout: q.layout,
-    finishedSizeInches: { width: q.cols * 12, height: q.rows * 12 },
+    finishedSizeInches: { width: Math.round(finishedW * 100) / 100, height: Math.round(finishedH * 100) / 100 },
     cell, viewBox: `0 0 ${W} ${H}`, width: W, height: H,
     blockCount: q.rows * q.cols,
     pieceCount: blocks.reduce((n, b) => n + b.pieces.length, 0),

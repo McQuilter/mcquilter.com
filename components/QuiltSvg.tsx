@@ -1,17 +1,6 @@
 "use client";
-import { BLOCK_MAP, QuiltDoc, rotatePieces } from "@/lib/quilts";
+import { BLOCK_MAP, QuiltDoc, layoutMetrics, rotatePieces, rotationFor, brickOffset } from "@/lib/quilts";
 
-function hash2(r: number, c: number): number {
-  let h = r * 374761393 + c * 668265263;
-  h = (h ^ (h >> 13)) * 1274126177;
-  return ((h ^ (h >> 16)) >>> 0) % 4;
-}
-function rotationFor(q: QuiltDoc, r: number, c: number): number {
-  if (q.rotationMode === "checker") return ((r + c) % 2) * 90;
-  if (q.rotationMode === "pinwheel") return (r % 2 === 0 ? (c % 2 === 0 ? 0 : 90) : (c % 2 === 0 ? 270 : 180));
-  if (q.rotationMode === "random") return hash2(r, c) * 90;
-  return 0;
-}
 function patternDef(id: string, slot: { color: string; pattern: string; patternUrl?: string }): React.ReactNode {
   const color = slot.color, pattern = slot.pattern;
   const w = "rgba(255,255,255,0.35)", b = "rgba(0,0,0,0.18)";
@@ -34,19 +23,21 @@ export function fillFor(q: QuiltDoc, slot: number): string {
   if (!s) return "#cccccc";
   return s.pattern === "solid" && !s.patternUrl ? s.color : `url(#fab-${slot}-${s.pattern})`;
 }
-export default function QuiltSvg({ quilt, cell = 72, onPieceClick, showGrid = true }: {
+export default function QuiltSvg({ quilt, cell = 72, onPieceClick, onPiecePointerDown, onPiecePointerEnter, showGrid = true }: {
   quilt: QuiltDoc; cell?: number;
+  // onPieceClick fires for keyboard activation (Enter/Space). Mouse/touch
+  // painting goes through onPiecePointerDown / onPiecePointerEnter so a
+  // drag paints many pieces without also firing a click per piece.
   onPieceClick?: (row: number, col: number, piece: number) => void;
+  onPiecePointerDown?: (row: number, col: number, piece: number) => void;
+  onPiecePointerEnter?: (row: number, col: number, piece: number) => void;
   showGrid?: boolean;
 }) {
   const block = BLOCK_MAP.get(quilt.block);
-  const sash = quilt.layout === "sashing" ? Math.max(6, cell * 0.12) : 0;
-  const border = 10;
-  const step = cell + sash;
-  const W = quilt.cols * step + sash + border * 2;
-  const H = quilt.rows * step + sash + border * 2;
+  const { sash, border, step, width: W, height: H } = layoutMetrics(quilt, cell);
   if (!block) return <p>Unknown block: {quilt.block}</p>;
   const defs = quilt.palette.map((s, i) => patternDef(`fab-${i}-${s.pattern}`, s));
+  const interactive = !!(onPieceClick || onPiecePointerDown || onPiecePointerEnter);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${block.name} quilt, ${quilt.cols} by ${quilt.rows} blocks`}
       style={{ display: "block", background: quilt.borderColor || "#111", borderRadius: 8 }}>
@@ -55,11 +46,19 @@ export default function QuiltSvg({ quilt, cell = 72, onPieceClick, showGrid = tr
       <rect x={border} y={border} width={W - border * 2} height={H - border * 2} fill={quilt.layout === "sashing" ? (quilt.sashingColor || "#fff") : fillFor(quilt, 1)} />
       {Array.from({ length: quilt.rows }).map((_, r) => Array.from({ length: quilt.cols }).map((_, c) => {
         const plain = quilt.layout === "alternating" && (r + c) % 2 === 1;
-        const brickOffset = quilt.layout === "brick" && r % 2 === 1 ? -cell / 2 : 0;
-        const x0 = border + sash + c * step + brickOffset;
+        const x0 = border + sash + c * step + brickOffset(quilt, r, cell);
         const y0 = border + sash + r * step;
         if (plain) {
-          return <rect key={`${r}-${c}`} x={x0} y={y0} width={cell} height={cell} fill={fillFor(quilt, 1)} stroke={showGrid ? "rgba(0,0,0,0.15)" : "none"} />;
+          const slot = quilt.overrides?.[`${r},${c},0`] ?? 1;
+          return <rect key={`${r}-${c}`} x={x0} y={y0} width={cell} height={cell} fill={fillFor(quilt, slot)} stroke={showGrid ? "rgba(0,0,0,0.15)" : "none"}
+            tabIndex={interactive ? 0 : undefined} role={interactive ? "button" : undefined}
+            aria-label={interactive ? `${block.name} — plain block ${r + 1},${c + 1}` : undefined}
+            style={interactive ? { cursor: "pointer" } : undefined}
+            onPointerDown={onPiecePointerDown ? (e) => { e.preventDefault(); onPiecePointerDown(r, c, 0); } : undefined}
+            onPointerEnter={onPiecePointerEnter ? () => onPiecePointerEnter(r, c, 0) : undefined}
+            onKeyDown={onPieceClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPieceClick(r, c, 0); } } : undefined}>
+            <title>{`${block.name} — plain block ${r + 1},${c + 1}`}</title>
+          </rect>;
         }
         const pieces = rotatePieces(block.pieces, rotationFor(quilt, r, c));
         return (
@@ -68,8 +67,12 @@ export default function QuiltSvg({ quilt, cell = 72, onPieceClick, showGrid = tr
               const slot = quilt.overrides?.[`${r},${c},${i}`] ?? p.slot;
               const pts = p.points.map(([x, y]) => `${x0 + x * cell},${y0 + y * cell}`).join(" ");
               return <polygon key={i} points={pts} fill={fillFor(quilt, slot)} stroke={showGrid ? "rgba(0,0,0,0.18)" : "none"} strokeWidth="1"
-                style={onPieceClick ? { cursor: "pointer" } : undefined}
-                onClick={onPieceClick ? () => onPieceClick(r, c, i) : undefined}>
+                tabIndex={interactive ? 0 : undefined} role={interactive ? "button" : undefined}
+                aria-label={interactive ? `${block.name} — block ${r + 1},${c + 1} piece ${i + 1}` : undefined}
+                style={interactive ? { cursor: "pointer" } : undefined}
+                onPointerDown={onPiecePointerDown ? (e) => { e.preventDefault(); onPiecePointerDown(r, c, i); } : undefined}
+                onPointerEnter={onPiecePointerEnter ? () => onPiecePointerEnter(r, c, i) : undefined}
+                onKeyDown={onPieceClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPieceClick(r, c, i); } } : undefined}>
                 <title>{`${block.name} — block ${r + 1},${c + 1} piece ${i + 1}`}</title>
               </polygon>;
             })}

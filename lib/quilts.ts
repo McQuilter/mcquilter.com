@@ -255,6 +255,60 @@ export const PALETTES: Palette[] = [
   { id: "redwork", name: "Black, White & Red", note: "Graphic two-colour-plus-accent quilts.", slots: [{ color: "#e63946", pattern: "solid" }, { color: "#ffffff", pattern: "solid" }, { color: "#111111", pattern: "solid" }, { color: "#adb5bd", pattern: "checker" }] },
 ];
 
+// --- Shared geometry helpers -------------------------------------------
+// QuiltSvg and buildFullQuilt used to duplicate rotation / sash / border
+// math, so they drifted (brick clipped, border proportions differed).
+// Everything that renders a quilt now goes through these helpers.
+
+export function hash2(r: number, c: number): number {
+  let h = r * 374761393 + c * 668265263;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) >>> 0) % 4;
+}
+
+// Effective rotation for one block. A per-block rotation (set by the
+// simulator's Rotate tool) wins over the quilt-wide rotationMode.
+export function rotationFor(q: QuiltDoc, r: number, c: number): number {
+  const per = q.blockRotations?.[`${r},${c}`];
+  if (typeof per === "number") return ((per % 360) + 360) % 360;
+  if (q.rotationMode === "checker") return ((r + c) % 2) * 90;
+  if (q.rotationMode === "pinwheel") return (r % 2 === 0 ? (c % 2 === 0 ? 0 : 90) : (c % 2 === 0 ? 270 : 180));
+  if (q.rotationMode === "random") return hash2(r, c) * 90;
+  return 0;
+}
+
+// Brick rows shift right by half a block (never left, so nothing clips
+// off the left edge). The quilt is widened by half a block to fit.
+export function brickOffset(q: QuiltDoc, r: number, cell: number): number {
+  return q.layout === "brick" && r % 2 === 1 ? cell / 2 : 0;
+}
+
+export type LayoutMetrics = { sash: number; border: number; step: number; width: number; height: number };
+export function layoutMetrics(q: QuiltDoc, cell: number): LayoutMetrics {
+  const sash = q.layout === "sashing" ? Math.max(6, cell * 0.12) : 0;
+  const border = cell * 0.125;
+  const step = cell + sash;
+  const width = q.cols * step + sash + border * 2 + (q.layout === "brick" ? cell / 2 : 0);
+  const height = q.rows * step + sash + border * 2;
+  return { sash, border, step, width, height };
+}
+
+export function effectiveBlockSize(q: QuiltDoc): number {
+  const n = q.blockSizeInches ?? 12;
+  return Number.isFinite(n) && n >= 4 && n <= 18 ? n : 12;
+}
+
+// Shoelace area of a polygon in unit-square coordinates (0..1).
+export function polygonArea(points: Pt[]): number {
+  let a = 0;
+  for (let i = 0; i < points.length; i++) {
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[(i + 1) % points.length];
+    a += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(a) / 2;
+}
+
 // Rotate a block's polygons around its centre by `deg` (0/90/180/270).
 export function rotatePieces(pieces: Poly[], deg: number): Poly[] {
   if (deg % 360 === 0) return pieces;
@@ -280,6 +334,11 @@ export type QuiltDoc = {
   palette: PaletteSlot[];
   // Piece-level overrides: "row,col,pieceIndex" -> slot
   overrides?: Record<string, number>;
+  // Per-block rotations: "row,col" -> degrees (0/90/180/270). Set by the
+  // simulator's Rotate tool; overrides rotationMode for that block.
+  blockRotations?: Record<string, number>;
+  // Finished size of one block, in inches. Default 12. Older files omit it.
+  blockSizeInches?: number;
   sashingColor?: string;
   borderColor?: string;
   created?: string;
@@ -294,5 +353,5 @@ export function slugify(s: string): string {
 }
 export function defaultQuilt(blockId = "ohio-star", paletteId = "amish"): QuiltDoc {
   const pal = PALETTES.find((p) => p.id === paletteId) ?? PALETTES[0];
-  return { schema: "mcquilter.quilt.v1", id: slugify("my-first-quilt"), name: "My first quilt", block: blockId, rows: 5, cols: 5, layout: "straight", rotationMode: "none", palette: pal.slots, sashingColor: "#ffffff", borderColor: "#111111" };
+  return { schema: "mcquilter.quilt.v1", id: slugify("my-first-quilt"), name: "My first quilt", block: blockId, rows: 5, cols: 5, layout: "straight", rotationMode: "none", palette: pal.slots, blockSizeInches: 12, sashingColor: "#ffffff", borderColor: "#111111" };
 }
