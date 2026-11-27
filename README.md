@@ -34,8 +34,11 @@ Netlify, Cloudflare Pages, or any static host.
 - `app/simulator/` — design a quilt: block, grid, layout, rotations,
   colours, fabric patterns (built-in or a custom SVG/PNG tile URL),
   drag-to-paint piece by piece, per-block rotation, undo/redo, zoom,
-  block size, and a fabric yardage estimate. Exports SVG, PNG, editable
+  block size, a fabric yardage estimate, a cutting list (¼″ seam
+  allowance), and a printable pattern. Exports SVG, PNG, editable
   JSON, a share link, and the shareable full quilt JSON.
+- `app/gallery/` — community quilts rendered live from `community/quilts/`.
+- `app/learn/` — your first quilt in five steps, starting with Four Patch.
 - `app/save/` + `app/share/` — how saving to `$XDG_CONFIG/mcquilter`
   and sharing via git pull requests work.
 - `lib/quilts.ts` — the block library (polygons per block).

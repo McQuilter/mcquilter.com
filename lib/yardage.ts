@@ -1,14 +1,17 @@
 // ---------------------------------------------------------------------------
 // Fabric yardage estimate for a quilt.
 //
-// This is an estimate, not a cutting diagram: piece areas are summed from
-// the block polygons (seam allowance is already inside the finished piece
-// area for yardage purposes — real cutting adds 1/4" per seam, grain and
-// waste vary by fabric). Usable fabric width is 42" (44" bolt minus
-// selvedges), plus 10% waste. Sashing and border are estimated from the
-// quilt's finished dimensions. Round up when buying.
+// This is an estimate, not a cutting diagram: visible area is measured by
+// sampling each block on a 20×20 grid and taking the topmost piece at each
+// point — that handles overlapping pieces and background bases correctly,
+// where summing polygon areas would double-count them. Seam allowance is
+// already inside the finished piece area for yardage purposes — real
+// cutting adds 1/4" per seam, grain and waste vary by fabric. Usable fabric
+// width is 42" (44" bolt minus selvedges), plus 10% waste. Sashing and
+// border are estimated from the quilt's finished dimensions. Round up when
+// buying.
 // ---------------------------------------------------------------------------
-import { BLOCK_MAP, QuiltDoc, effectiveBlockSize, polygonArea } from "./quilts";
+import { BLOCK_MAP, QuiltDoc, Pt, effectiveBlockSize, isBackgroundPiece } from "./quilts";
 
 export type SlotEstimate = {
   slot: number;
@@ -37,6 +40,15 @@ function yardsFor(areaSqIn: number): number {
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
+function pointInPolygon(x: number, y: number, points: Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [xi, yi] = points[i], [xj, yj] = points[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const GRID = 20;
 
 export function estimateFabric(q: QuiltDoc): FabricEstimate {
   const block = BLOCK_MAP.get(q.block);
@@ -56,13 +68,29 @@ export function estimateFabric(q: QuiltDoc): FabricEstimate {
           perSlot.set(slot, e);
           continue;
         }
+        // Pieces count (for display): real pieces, not the rendering base.
         block.pieces.forEach((p, i) => {
+          if (isBackgroundPiece(p)) return;
           const slot = q.overrides?.[`${r},${c},${i}`] ?? p.slot;
           const e = perSlot.get(slot) ?? { pieces: 0, area: 0 };
           e.pieces += 1;
-          e.area += polygonArea(p.points);
           perSlot.set(slot, e);
         });
+        // Visible area: sample the block, topmost piece wins.
+        for (let gy = 0; gy < GRID; gy++) {
+          for (let gx = 0; gx < GRID; gx++) {
+            const x = (gx + 0.5) / GRID, y = (gy + 0.5) / GRID;
+            for (let i = block.pieces.length - 1; i >= 0; i--) {
+              const p = block.pieces[i];
+              if (!pointInPolygon(x, y, p.points)) continue;
+              const slot = q.overrides?.[`${r},${c},${i}`] ?? p.slot;
+              const e = perSlot.get(slot) ?? { pieces: 0, area: 0 };
+              e.area += 1 / (GRID * GRID);
+              perSlot.set(slot, e);
+              break;
+            }
+          }
+        }
       }
     }
   }

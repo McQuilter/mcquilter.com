@@ -14,6 +14,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/history">History</Link>
           <Link href="/quilts">Every quilt</Link>
           <Link href="/simulator">Simulator</Link>
+          <Link href="/gallery">Gallery</Link>
+          <Link href="/learn">Learn</Link>
           <Link href="/save">Save to $XDG_CONFIG</Link>
           <Link href="/share">Share</Link>
         </nav>
@@ -21,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <main>{children}</main>
       <footer>
         McQuilter is a static site — no account, no tracking, no server. Your designs live in your browser until you choose to export them.
-        <br />Design polygons are a design aid, not cutting diagrams: real cutting needs seam allowances and a piecing order.
+        <br />The simulator&apos;s cutting list adds a ¼″ seam allowance; curved and appliqué pieces need templates. Sew one test block before cutting a whole quilt.
       </footer>
     </body></html>
   );

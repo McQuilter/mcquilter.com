@@ -298,6 +298,13 @@ export function effectiveBlockSize(q: QuiltDoc): number {
   return Number.isFinite(n) && n >= 4 && n <= 18 ? n : 12;
 }
 
+// A piece that covers the whole unit square is a rendering base, not a
+// cut piece: many blocks start with R(0,0,1,1,BG) and then draw the real
+// pieces on top of it. Counting it as fabric would double-count the block.
+export function isBackgroundPiece(p: Poly): boolean {
+  return polygonArea(p.points) > 0.999;
+}
+
 // Shoelace area of a polygon in unit-square coordinates (0..1).
 export function polygonArea(points: Pt[]): number {
   let a = 0;

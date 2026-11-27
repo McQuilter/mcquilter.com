@@ -6,6 +6,7 @@ import QuiltSvg from "@/components/QuiltSvg";
 import { BLOCKS, BLOCK_MAP, FABRIC_PATTERNS, PALETTES, QuiltDoc, defaultQuilt, effectiveBlockSize, rotationFor, slugify } from "@/lib/quilts";
 import { buildFullQuilt } from "@/lib/full-quilt";
 import { estimateFabric } from "@/lib/yardage";
+import { cuttingList } from "@/lib/cutting";
 
 // Share links: modern base64url via TextEncoder/TextDecoder. Old links
 // used escape()/unescape(), so decoding falls back to that form.
@@ -94,6 +95,7 @@ function SimulatorInner() {
   }, []);
   const block = BLOCK_MAP.get(quilt.block)!;
   const estimate = useMemo(() => estimateFabric(quilt), [quilt]);
+  const cuts = useMemo(() => cuttingList(quilt), [quilt]);
   const pieceCount = useMemo(() => quilt.rows * quilt.cols * block.pieces.length, [quilt, block]);
 
   const commit = (next: QuiltDoc | ((q: QuiltDoc) => QuiltDoc)) => {
@@ -363,6 +365,11 @@ function SimulatorInner() {
       <div className="card"><span className="swatch" style={{ background: estimate.border.color }} /><strong>Border</strong><br /><span className="muted">{estimate.border.areaSqIn} sq in</span><br /><strong>{estimate.border.yards.toFixed(2)} yd</strong></div>
     </div>
     <p><strong>Total fabric: about {estimate.totalYards.toFixed(2)} yards</strong> · Finished size {estimate.finishedWidthIn}″ × {estimate.finishedHeightIn}″</p>
+    <h2>Cutting list</h2>
+    <p className="muted">Cut sizes add ½″ to each finished dimension (¼″ seam allowance on each side). Curved / appliqué pieces need templates, not just a rectangle. Sew one test block before cutting the whole quilt.</p>
+    <table><thead><tr><th>Colour</th><th>Shape</th><th>Finished</th><th>Cut</th><th>Count</th></tr></thead><tbody>
+      {cuts.map((c, i) => <tr key={i}><td><span className="swatch" style={{ background: c.color, width: 22, height: 22, verticalAlign: "middle" }} /> Slot {c.slot} · {c.pattern}</td><td>{c.shape}</td><td>{c.finishedW}″ × {c.finishedH}″</td><td>{c.cutW}″ × {c.cutH}″</td><td>{c.count}</td></tr>)}
+    </tbody></table>
     <h2>Save, export, share</h2>
     <div>
       <button onClick={saveToXdgFolder}>Save to $XDG_CONFIG folder…</button>
@@ -371,6 +378,7 @@ function SimulatorInner() {
       <button className="secondary" onClick={() => download(`${quilt.id}-palette.json`, JSON.stringify({ schema: "mcquilter.palette.v1", id: `${quilt.id}-palette`, name: `${quilt.name} palette`, slots: quilt.palette }, null, 2))}>Download palette JSON</button>
       <button className="secondary" onClick={exportSvg}>Download SVG</button>
       <button className="secondary" onClick={exportPng}>Download PNG</button>
+      <button className="secondary" onClick={() => window.print()}>Print pattern (quilt + cutting list + yardage)</button>
       <button className="secondary" onClick={async () => { const url = `${window.location.origin}${window.location.pathname}?q=${encodeShare(quilt)}`; try { await navigator.clipboard.writeText(url); setNotice("Share link copied — anyone opening it gets this exact quilt."); } catch { setNotice(`Share link: ${url}`); } }}>Copy share link</button>
       <label>Load a quilt JSON file</label><input type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) loadFile(f); }} />
     </div>
