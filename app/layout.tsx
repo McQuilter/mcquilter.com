@@ -16,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/simulator">Simulator</Link>
           <Link href="/gallery">Gallery</Link>
           <Link href="/learn">Learn</Link>
+          <Link href="/interactive">Interactive</Link>
           <Link href="/save">Save to $XDG_CONFIG</Link>
           <Link href="/share">Share</Link>
         </nav>

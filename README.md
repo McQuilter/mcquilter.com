@@ -39,6 +39,10 @@ Netlify, Cloudflare Pages, or any static host.
   JSON, a share link, and the shareable full quilt JSON.
 - `app/gallery/` — community quilts rendered live from `community/quilts/`.
 - `app/learn/` — your first quilt in five steps, starting with Four Patch.
+- `app/interactive/` — explore quilts by era, build a quilt in seconds, and
+  play Name That Block.
+- `app/history/` — the history of quilting, from ancient padding to the 1971
+  Whitney exhibition and the modern movement, with traditions beyond America.
 - `app/save/` + `app/share/` — how saving to `$XDG_CONFIG/mcquilter`
   and sharing via git pull requests work.
 - `lib/quilts.ts` — the block library (polygons per block).
