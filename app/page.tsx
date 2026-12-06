@@ -11,7 +11,7 @@ export default function Home() {
       <div>
         <h1>A history of quilts — and a way to make your own.</h1>
         <p className="lede">Quilting is one of the oldest textile arts in the world: layers stitched together for warmth, then turned, over centuries, into picture, protest, memory, and pure geometry. This site tells that story, catalogues the common styles, and lets you design a quilt yourself — in any of those styles, in your own colours and patterns — without an account or a server.</p>
-        <p><Link className="btn" href="/simulator">Open the simulator →</Link><Link className="btn secondary" href="/learn">Start your first quilt</Link><Link className="btn secondary" href="/gallery">See the gallery</Link><Link className="btn secondary" href="/interactive">Play: eras &amp; quiz</Link></p>
+        <p><Link className="btn" href="/simulator">Open the simulator →</Link><Link className="btn secondary" href="/learn">Start your first quilt</Link><Link className="btn secondary" href="/gallery">See the gallery</Link><Link className="btn secondary" href="/interactive">Play: eras &amp; quiz</Link><Link className="btn secondary" href="/techniques">Learn the techniques</Link></p>
         <p className="muted">Drag to paint · Undo · Per-block rotation · Fabric yardage · Cutting list · Print your pattern</p>
       </div>
       <div className="patchwork" aria-hidden="true">{heroBlocks.map((id, i) => <div key={id}><BlockPreview blockId={id} palette={heroPals[i]} size={160} /></div>)}</div>

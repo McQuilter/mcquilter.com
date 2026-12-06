@@ -217,6 +217,96 @@ export const BLOCKS: BlockDef[] = [
     return out;
   })() },
   { id: "crazy-quilt", name: "Crazy Quilt", category: "Modern & special", difficulty: "Beginner", origin: "Victorian-era (1870s–90s) showpieces of silk, velvet, and embroidery; asymmetry was the point.", description: "Irregular pieces, no grid. This is a fixed crazy layout — real crazy quilts are improvised piece by piece.", pieces: [R(0, 0, 1, 1, BG), P([[0, 0], [0.4, 0], [0.3, 0.35], [0, 0.5]], 0), P([[0.4, 0], [1, 0], [0.8, 0.3], [0.3, 0.35]], 2), P([[0, 0.5], [0.3, 0.35], [0.5, 0.7], [0.2, 1], [0, 1]], 1), P([[0.3, 0.35], [0.8, 0.3], [1, 0.6], [0.5, 0.7]], 0), P([[0.5, 0.7], [1, 0.6], [1, 1], [0.2, 1]], 2), P([[0.8, 0.3], [1, 0], [1, 0.6]], 1)] },
+  { id: "shoo-fly", name: "Shoo Fly", category: "Traditional pieced", difficulty: "Beginner", origin: "Popular with farmers in the mid- to late 1800s; also called Hole in the Barn Door.", description: "Nine Patch with half-square triangles in the four corners. An easy first HST block.", pieces: grid3((x, y, s, cx, cy) => {
+    if (cx === 0 && cy === 0) return hst(x, y, s, "br", 0, BG);
+    if (cx === 2 && cy === 0) return hst(x, y, s, "bl", 0, BG);
+    if (cx === 0 && cy === 2) return hst(x, y, s, "tr", 0, BG);
+    if (cx === 2 && cy === 2) return hst(x, y, s, "tl", 0, BG);
+    return [R(x, y, x + s, y + s, (cx === 1 && cy === 1) ? 0 : BG)];
+  }) },
+  { id: "jacobs-ladder", name: "Jacob's Ladder", category: "Traditional pieced", difficulty: "Confident beginner", origin: "Biblical name, from Jacob's dream; also called Wagon Tracks and Road to California. The 'Underground Railroad' name is documented, the code story is not.", description: "Little four-patches in the corners and centre, half-square triangles mid-side. Set side by side, the four-patches link into ladders running both diagonals.", pieces: grid3((x, y, s, cx, cy) => {
+    const fourPatch = (x0: number, y0: number, sz: number): Poly[] => [R(x0, y0, x0 + sz / 2, y0 + sz / 2, 0), R(x0 + sz / 2, y0, x0 + sz, y0 + sz / 2, BG), R(x0, y0 + sz / 2, x0 + sz / 2, y0 + sz, BG), R(x0 + sz / 2, y0 + sz / 2, x0 + sz, y0 + sz, 0)];
+    if ((cx + cy) % 2 === 0) return fourPatch(x, y, s);
+    if (cy === 0) return hst(x, y, s, "br", 0, BG);
+    if (cy === 2) return hst(x, y, s, "tl", 0, BG);
+    if (cx === 0) return hst(x, y, s, "tr", 0, BG);
+    return hst(x, y, s, "bl", 0, BG);
+  }) },
+  { id: "snowball", name: "Snowball", category: "Traditional pieced", difficulty: "Beginner", origin: "A simple block that turns plain squares into circles when blocks join.", description: "A solid square with a triangle clipped off each corner. Join several and the centres read as snowballs.", pieces: [R(0, 0, 1, 1, BG), P([[0.2, 0], [1, 0], [1, 0.8], [0.8, 1], [0, 1], [0, 0.2]], 0), T([0, 0], [0.2, 0], [0, 0.2], BG), T([0.8, 0], [1, 0], [1, 0.2], BG), T([1, 0.8], [1, 1], [0.8, 1], BG), T([0, 0.8], [0, 1], [0.2, 1], BG)] },
+  { id: "square-in-square", name: "Square in a Square", category: "Traditional pieced", difficulty: "Beginner", origin: "A teaching block: a diamond set inside a square, inside a square.", description: "Concentric squares, the middle one turned on point. A good first on-point block.", pieces: [R(0, 0, 1, 1, BG), P(diamond(0.5, 0.5, 0.36, 0.36), 0), R(0.32, 0.32, 0.68, 0.68, 1)] },
+  { id: "maple-leaf", name: "Maple Leaf", category: "Traditional pieced", difficulty: "Confident beginner", origin: "A Canadian favourite, in pattern books since the 19th century.", description: "Half-square triangles make the leaf points, a stem in the corner. Try it in autumn colours.", pieces: grid3((x, y, s, cx, cy) => {
+    if (cx === 1 && cy === 1) return [R(x, y, x + s, y + s, 0)];
+    if (cx === 2 && cy === 2) return [R(x, y, x + s, y + s, 2)];
+    if (cx === 0 && cy === 0) return hst(x, y, s, "br", 0, BG);
+    if (cx === 2 && cy === 0) return hst(x, y, s, "bl", 0, BG);
+    if (cx === 0 && cy === 2) return hst(x, y, s, "tr", 0, BG);
+    return [R(x, y, x + s, y + s, BG)];
+  }) },
+  { id: "bears-paw", name: "Bear's Paw", category: "Traditional pieced", difficulty: "Intermediate", origin: "Frontier block, popular in the 1800s; also called Bear's Foot, Duck's Foot in the Mud, and Hand of Friendship. The Underground Railroad code story for this block has no documented evidence.", description: "Four large pad squares, each edged with small half-square 'claws', around a centre. Reads as four footprints — or a four-leaf clover.", pieces: (() => {
+    const out: Poly[] = [R(0, 0, 1, 1, BG)];
+    const paw = (x0: number, y0: number) => {
+      out.push(R(x0 + 0.2, y0 + 0.2, x0 + 0.45, y0 + 0.45, 0));
+      out.push(...hst(x0, y0, 0.2, "br", 0, BG), ...hst(x0 + 0.3, y0, 0.2, "bl", 0, BG));
+      out.push(...hst(x0, y0 + 0.3, 0.2, "tr", 0, BG));
+    };
+    paw(0, 0); paw(0.5, 0); paw(0, 0.5); paw(0.5, 0.5);
+    out.push(R(0.45, 0.45, 0.55, 0.55, 2));
+    return out;
+  })() },
+  { id: "double-irish-chain", name: "Double Irish Chain", category: "Traditional pieced", difficulty: "Confident beginner", origin: "Irish Chain family — single, double, and triple. A Smithsonian example dates to 1875–1900.", description: "A diagonal lattice of small squares. The chain only appears once blocks alternate — try it in the simulator with the Alternating layout.", pieces: (() => {
+    const out: Poly[] = [R(0, 0, 1, 1, BG)];
+    const s = 0.2;
+    for (let cy = 0; cy < 5; cy++) for (let cx = 0; cx < 5; cx++) {
+      if (cx === cy || cx + cy === 4) out.push(R(cx * s, cy * s, (cx + 1) * s, (cy + 1) * s, 0));
+    }
+    out.push(R(0.4, 0.4, 0.6, 0.6, 2));
+    return out;
+  })() },
+  { id: "lemoyne-star", name: "LeMoyne Star", category: "Stars", difficulty: "Advanced", origin: "Early-1800s star; parent of the Lone Star. The story that it was named for the LeMoyne brothers who founded New Orleans is unproven.", description: "Eight true 45° diamonds meeting at the centre. Traditional construction uses Y-seams; the simulator shows the star, not the seams.", pieces: (() => {
+    const out: Poly[] = [R(0, 0, 1, 1, BG)];
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4, a2 = ((i + 1) * Math.PI) / 4;
+      out.push(T([0.5, 0.5], [0.5 + 0.48 * Math.cos(a), 0.5 + 0.48 * Math.sin(a)], [0.5 + 0.48 * Math.cos(a2), 0.5 + 0.48 * Math.sin(a2)], i % 2 === 0 ? 0 : 2));
+    }
+    return out;
+  })() },
+  { id: "mariners-compass", name: "Mariner's Compass", category: "Stars", difficulty: "Advanced", origin: "First known quilt using it: 1726, England; adapted from the compass rose on nautical charts. Most popular in the Northeast, 1840s–50s.", description: "A circle with radiating points — 16 or 32, like a compass card. Best foundation-paper-pieced in real life.", pieces: [R(0, 0, 1, 1, BG), P(starPoints(0.5, 0.5, 0.48, 0.38, 16), 0), P(arcPoints(0.5, 0.5, 0.2, 0, Math.PI * 2, 20), 2)] },
+  { id: "grandmothers-fan", name: "Grandmother's Fan", category: "Motif & appliqué", difficulty: "Intermediate", origin: "1930s favourite; McCall's No. 74 Dresden Plate and Fan Design, 1933.", description: "A quarter-circle fan of wedges opening from one corner, usually appliquéd down. Fans set in rows, or facing each other in circles.", pieces: (() => {
+    const out: Poly[] = [R(0, 0, 1, 1, BG)];
+    for (let i = 0; i < 5; i++) {
+      const a0 = (i * Math.PI) / 10, a1 = ((i + 0.8) * Math.PI) / 10;
+      out.push(P([[0, 1], [0.95 * Math.cos(a0), 1 - 0.95 * Math.sin(a0)], [0.95 * Math.cos(a1), 1 - 0.95 * Math.sin(a1)]], i % 2 === 0 ? 0 : 2));
+    }
+    out.push(P(arcPoints(0, 1, 0.2, -Math.PI / 2, 0, 10), 1));
+    return out;
+  })() },
+  { id: "card-trick", name: "Card Trick", category: "Traditional pieced", difficulty: "Intermediate", origin: "A rare documented modern origin: designed by Jeff Gutcheon in the 1970s, published in McCall's Needlework and Crafts. The colour placement traces back to the older Ohio Star.", description: "Four overlapping, layered 'cards' — an optical illusion in a nine-patch. One of the few blocks with a known designer and date.", pieces: grid3((x, y, s, cx, cy) => {
+    if (cx === 0 && cy === 0) return hst(x, y, s, "br", 0, BG);
+    if (cx === 2 && cy === 0) return hst(x, y, s, "bl", 2, BG);
+    if (cx === 0 && cy === 2) return hst(x, y, s, "tr", 2, BG);
+    if (cx === 2 && cy === 2) return hst(x, y, s, "tl", 0, BG);
+    return [R(x, y, x + s, y + s, (cx === 1 && cy === 1) ? 1 : BG)];
+  }) },
+  { id: "tree-of-life", name: "Tree of Life", category: "Motif & appliqué", difficulty: "Confident beginner", origin: "Old, much-loved American pattern; in 1930s pattern catalogues, e.g. Hope Winslow's Quilt Book, 1933.", description: "A pieced tree of triangle foliage on a trunk, usually set on point. A good sampler block.", pieces: [R(0, 0, 1, 1, BG), T([0.5, 0.05], [0.2, 0.45], [0.8, 0.45], 0), T([0.5, 0.3], [0.15, 0.65], [0.85, 0.65], 2), T([0.5, 0.55], [0.1, 0.85], [0.9, 0.85], 0), R(0.45, 0.85, 0.55, 1, 1)] },
+  { id: "pineapple", name: "Pineapple", category: "Log cabin family", difficulty: "Advanced", origin: "Log Cabin family; the angled logs are the step up from Courthouse Steps. Usually foundation pieced.", description: "Log Cabin with logs set at angles, radiating from the centre. The simulator shows the radiating diamonds.", pieces: (() => {
+    const out: Poly[] = [R(0, 0, 1, 1, BG)];
+    out.push(P(diamond(0.5, 0.5, 0.12, 0.12), 2));
+    out.push(P(diamond(0.5, 0.5, 0.28, 0.28), 0));
+    out.push(P(diamond(0.5, 0.5, 0.2, 0.2), 1));
+    out.push(P(diamond(0.5, 0.5, 0.44, 0.44), 2));
+    out.push(P(diamond(0.5, 0.5, 0.36, 0.36), 0));
+    return out;
+  })() },
+  { id: "disappearing-nine-patch", name: "Disappearing Nine Patch", category: "Modern & special", difficulty: "Beginner", origin: "Modern 'looks hard, is easy' classic: a Nine Patch cut in half both ways, with the four pieces turned.", description: "A puzzle of mixed squares that looks complex and is a Nine Patch in disguise. A good first 'wow' quilt.", pieces: (() => {
+    const out: Poly[] = [R(0, 0, 1, 1, BG)];
+    const s = 1 / 6;
+    for (let cy = 0; cy < 6; cy++) for (let cx = 0; cx < 6; cx++) {
+      const qx = Math.floor(cx / 3), qy = Math.floor(cy / 3);
+      const slot = (qx === 1 && qy === 1) || (cx % 2 === 0) === (cy % 2 === 0) ? 0 : 1;
+      if ((cx + cy) % 2 === 0) out.push(R(cx * s, cy * s, (cx + 1) * s, (cy + 1) * s, slot));
+    }
+    return out;
+  })() },
 ];
 
 export const BLOCK_MAP = new Map(BLOCKS.map((b) => [b.id, b]));

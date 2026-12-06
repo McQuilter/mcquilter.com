@@ -41,6 +41,13 @@ Netlify, Cloudflare Pages, or any static host.
 - `app/learn/` — your first quilt in five steps, starting with Four Patch.
 - `app/interactive/` — explore quilts by era, build a quilt in seconds, and
   play Name That Block.
+- `app/techniques/` — piecing, appliqué, quilting, binding, batting, precuts,
+  colour, standard sizes, and the ten beginner mistakes.
+- `lib/quilts.ts` — 40 blocks, including Bear's Paw, Double Irish Chain,
+  LeMoyne Star, Mariner's Compass, Grandmother's Fan and Card Trick,
+  and the modern Disappearing Nine Patch. Monkey Wrench and
+  Rocky Road are deliberately not separate blocks — they are aliases of
+  Churn Dash and Drunkard's Path, which are already in the library.
 - `app/history/` — the history of quilting, from ancient padding to the 1971
   Whitney exhibition and the modern movement, with traditions beyond America.
 - `app/save/` + `app/share/` — how saving to `$XDG_CONFIG/mcquilter`
