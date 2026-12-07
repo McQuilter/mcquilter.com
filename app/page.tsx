@@ -2,9 +2,9 @@ import Link from "next/link";
 import { BLOCKS, PALETTES } from "@/lib/quilts";
 import { BlockPreview } from "@/components/QuiltSvg";
 export default function Home() {
-  const featured = ["ohio-star", "log-cabin", "dresden-plate", "lone-star", "drunkards-path", "bargello"];
+  const featured = ["ohio-star", "log-cabin", "dresden-plate", "lone-star", "bears-paw", "mariners-compass"];
   const pal = PALETTES[0].slots;
-  const heroBlocks = ["ohio-star", "nine-patch", "log-cabin", "pinwheel", "friendship-star", "rail-fence"];
+  const heroBlocks = ["ohio-star", "nine-patch", "log-cabin", "pinwheel", "shoo-fly", "disappearing-nine-patch"];
   const heroPals = [PALETTES[0].slots, PALETTES[6].slots, PALETTES[4].slots, PALETTES[2].slots, PALETTES[5].slots, PALETTES[8].slots];
   return (<>
     <section className="hero">

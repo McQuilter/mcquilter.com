@@ -367,9 +367,9 @@ function SimulatorInner() {
     <p><strong>Total fabric: about {estimate.totalYards.toFixed(2)} yards</strong> · Finished size {estimate.finishedWidthIn}″ × {estimate.finishedHeightIn}″</p>
     <h2>Cutting list</h2>
     <p className="muted">Cut sizes add ½″ to each finished dimension (¼″ seam allowance on each side). Curved / appliqué pieces need templates, not just a rectangle. Sew one test block before cutting the whole quilt.</p>
-    <table><thead><tr><th>Colour</th><th>Shape</th><th>Finished</th><th>Cut</th><th>Count</th></tr></thead><tbody>
+    <div className="table-scroll"><table><thead><tr><th>Colour</th><th>Shape</th><th>Finished</th><th>Cut</th><th>Count</th></tr></thead><tbody>
       {cuts.map((c, i) => <tr key={i}><td><span className="swatch" style={{ background: c.color, width: 22, height: 22, verticalAlign: "middle" }} /> Slot {c.slot} · {c.pattern}</td><td>{c.shape}</td><td>{c.finishedW}″ × {c.finishedH}″</td><td>{c.cutW}″ × {c.cutH}″</td><td>{c.count}</td></tr>)}
-    </tbody></table>
+    </tbody></table></div>
     <h2>Save, export, share</h2>
     <div>
       <button onClick={saveToXdgFolder}>Save to $XDG_CONFIG folder…</button>

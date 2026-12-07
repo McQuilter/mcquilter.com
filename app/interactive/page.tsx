@@ -11,25 +11,25 @@ const ERAS: Era[] = [
     title: "Early patchwork",
     dates: "1700s – early 1800s",
     text: "Patchwork begins as thrift: small pieces, precious fabric, and a grid. The first blocks are all squares and triangles — the ones beginners still start with today.",
-    blocks: ["four-patch", "nine-patch", "pinwheel", "friendship-star", "churn-dash", "bow-tie", "basket"],
+    blocks: ["four-patch", "nine-patch", "pinwheel", "friendship-star", "churn-dash", "bow-tie", "basket", "shoo-fly", "jacobs-ladder"],
   },
   {
     title: "The great American century",
     dates: "1800s",
     text: "The century when most blocks were named and standardised. Stars, log cabins, and flying geese — made for weddings, fundraisers, and departures, and signed by friends.",
-    blocks: ["ohio-star", "sawtooth-star", "log-cabin", "courthouse-steps", "snail-trail", "flying-geese", "half-square", "quarter-square", "storm-at-sea", "tumbling-blocks"],
+    blocks: ["ohio-star", "sawtooth-star", "log-cabin", "courthouse-steps", "snail-trail", "flying-geese", "half-square", "quarter-square", "storm-at-sea", "tumbling-blocks", "bears-paw", "double-irish-chain", "lemoyne-star", "mariners-compass"],
   },
   {
     title: "Colonial Revival",
     dates: "1920s – 1930s",
     text: "Pattern books, newspaper quilt columns, and kit companies turn quilting into a national hobby. Appliqué flowers, wedding rings, and feed-sack pastels.",
-    blocks: ["dresden-plate", "grandmothers-flower", "double-wedding-ring", "lone-star", "drunkards-path"],
+    blocks: ["dresden-plate", "grandmothers-flower", "double-wedding-ring", "lone-star", "drunkards-path", "grandmothers-fan", "maple-leaf"],
   },
   {
     title: "Modern & improv",
     dates: "1970s – today",
     text: "After the 1971 Whitney exhibition put quilts on museum walls, quilting splits into art quilts and the modern movement: improv piecing, negative space, bold solids, asymmetry.",
-    blocks: ["bargello", "crazy-quilt", "rail-fence", "tumbling-blocks"],
+    blocks: ["bargello", "crazy-quilt", "rail-fence", "tumbling-blocks", "disappearing-nine-patch", "card-trick"],
   },
   {
     title: "Quilts beyond America",
@@ -98,7 +98,7 @@ export default function Interactive() {
     <p><Link className="btn" href={`/simulator?q=${encodeShare(quilt)}`}>Open this quilt in the full simulator →</Link></p>
 
     <h2>Name that block</h2>
-    <p className="muted">Score: {score} correct out of {asked} {asked === 1 ? "quilt" : "quilts"}</p>
+    <p className="muted">Score: {score} correct out of {asked} {asked === 1 ? "question" : "questions"}</p>
     <div className="card">
       <BlockPreview blockId={question.correct.id} palette={PALETTES[3].slots} size={180} />
       <p>{question.options.map((o) => (

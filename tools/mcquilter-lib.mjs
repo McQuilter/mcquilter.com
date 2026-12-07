@@ -7,7 +7,10 @@ export const BLOCK_IDS = [
   "snail-trail", "drunkards-path", "double-wedding-ring", "bow-tie",
   "basket", "tumbling-blocks", "lone-star", "dresden-plate",
   "grandmothers-flower", "cathedral-window", "storm-at-sea", "bargello",
-  "crazy-quilt",
+  "crazy-quilt", "shoo-fly", "jacobs-ladder", "snowball",
+  "square-in-square", "maple-leaf", "bears-paw", "double-irish-chain",
+  "lemoyne-star", "mariners-compass", "grandmothers-fan", "card-trick",
+  "tree-of-life", "pineapple", "disappearing-nine-patch",
 ];
 export const PATTERNS = ["solid", "dots", "stripes", "gingham", "checker", "stars", "crosshatch"];
 export const LAYOUTS = ["straight", "alternating", "sashing", "brick"];

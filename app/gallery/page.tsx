@@ -5,9 +5,10 @@ import { estimateFabric } from "@/lib/yardage";
 import { encodeShare } from "@/lib/share";
 import logCabin from "@/community/quilts/log-cabin-autumn.json";
 import ohioStar from "@/community/quilts/ohio-star-indigo.json";
+import bearsPaw from "@/community/quilts/bears-paw-rust.json";
 import geesBend from "@/community/palettes/gees-bend-bold.json";
 
-const QUILTS: QuiltDoc[] = [logCabin as unknown as QuiltDoc, ohioStar as unknown as QuiltDoc];
+const QUILTS: QuiltDoc[] = [logCabin as unknown as QuiltDoc, ohioStar as unknown as QuiltDoc, bearsPaw as unknown as QuiltDoc];
 
 export default function Gallery() {
   return (<>

@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en"><body>
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="site">
         <Link className="brand" href="/">🧵 McQuilter</Link>
         <nav>
@@ -18,11 +19,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/learn">Learn</Link>
           <Link href="/interactive">Interactive</Link>
           <Link href="/techniques">Techniques</Link>
-          <Link href="/save">Save to $XDG_CONFIG</Link>
+          <Link href="/save">Save</Link>
           <Link href="/share">Share</Link>
         </nav>
       </header>
-      <main>{children}</main>
+      <main id="main">{children}</main>
       <footer>
         McQuilter is a static site — no account, no tracking, no server. Your designs live in your browser until you choose to export them.
         <br />The simulator&apos;s cutting list adds a ¼″ seam allowance; curved and appliqué pieces need templates. Sew one test block before cutting a whole quilt.

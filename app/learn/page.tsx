@@ -42,6 +42,6 @@ export default function Learn() {
     </ul>
 
     <h2>Where to go next</h2>
-    <p>When your first quilt is done, try a star — <Link href="/quilts/ohio-star">Ohio Star</Link> or <Link href="/quilts/friendship-star">Friendship Star</Link> — then <Link href="/quilts/log-cabin">Log Cabin</Link>. Read the <Link href="/history">history</Link> when you want the stories behind the blocks, and browse the <Link href="/gallery">gallery</Link> when you want ideas to steal.</p>
+    <p>When your first quilt is done, try a star — <Link href="/quilts/ohio-star">Ohio Star</Link> or <Link href="/quilts/friendship-star">Friendship Star</Link> — then <Link href="/quilts/log-cabin">Log Cabin</Link>. Read the <Link href="/history">history</Link> when you want the stories behind the blocks, browse the <Link href="/gallery">gallery</Link> when you want ideas to steal, and work through the <Link href="/techniques">techniques</Link> when you are ready for paper piecing, appliqué, and binding.</p>
   </>);
 }
