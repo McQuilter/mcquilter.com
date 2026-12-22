@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ARCHIVE_IMAGES } from "../../lib/archive-images";
 
 type Entry = { name: string; url: string; note: string };
 type Group = { title: string; intro: string; entries: Entry[] };
@@ -87,6 +88,45 @@ const GROUPS: Group[] = [
       { name: "Library of Congress: rights guidance", url: "https://ask.loc.gov/faq/305466", note: "The Library doesn't own the rights; check each item. US pre-1930 and US government works are public domain." },
     ],
   },
+  {
+    title: "More museums and collections",
+    intro: "Regional quilt museums and meta-directories. Founding dates from the International Quilt Museum's 1971 Story.",
+    entries: [
+      { name: "Shelburne Museum, Vermont", url: "https://www.cincinnatiartmuseum.org/art/exhibitions/exhibition-archive/2008-exhibitions/masterpiece-quilts-from-the-shelburne-museum/", note: "400+ American quilts; the first museum to exhibit quilts as art, in 1952." },
+      { name: "World Quilts: the museum boom", url: "https://worldquilts.quiltstudy.org/1971story/node/188", note: "How quilt museums spread from San Jose (1977) to Iowa (2016), and Quilt National from 1979." },
+      { name: "GWU Textile Museum: textile communities", url: "https://museum.gwu.edu/textile-communities", note: "A meta-directory of textile museums and communities — a nexus worth emulating." },
+      { name: "LIU Palmer LibGuide: American Quiltmaking", url: "https://liupalmer.libguides.com/Quiltmaking", note: "A library guide listing quilt museums and research sources." },
+    ],
+  },
+  {
+    title: "Free patterns and pattern libraries",
+    intro: "Fabric-company pattern libraries. Free is not public domain: most PDFs are personal-use, sometimes charity or small-sale — read each PDF's terms, link don't re-host.",
+    entries: [
+      { name: "Moda Fabrics inspiration and free patterns", url: "https://my.modafabrics.com/inspiration-resources/quiltcon-25-recap-and-free-moda-bakery-pattern-downloads", note: "Moda Bake Shop patterns and Blockheads sew-alongs." },
+      { name: "Free quilt patterns roundup (Sewist Studio)", url: "https://sewist.studio/blog/free-quilt-patterns", note: "Dated, re-checked roundup of manufacturer libraries — Robert Kaufman, Fat Quarter Shop, Missouri Star, and more. Copy its practice: re-check dates." },
+      { name: "Fabric manufacturers' free project pages", url: "https://thecraftyquilter.com/2020/08/list-of-fabric-manufacturers-free-project-pages/", note: "Andover, Windham, Connecting Threads, Benartex, Michael Miller, and others in one list." },
+      { name: "8 resources for free quilt block patterns", url: "https://thecraftyquilter.com/2021/01/8-resources-for-free-quilt-block-patterns/", note: "Quilter's Cache, Generations Quilt Patterns, Patchwork Square, and more block libraries." },
+    ],
+  },
+  {
+    title: "Magazines, podcasts, and video",
+    intro: "Quilting media, past and present. Subscriptions pay for most of it; plenty is free to sample.",
+    entries: [
+      { name: "Quilting magazines roundup", url: "https://niftyfiftyquilting.com/learn/magazines", note: "American Patchwork & Quilting, Quiltmaker, McCall's Quilting, Love of Quilting, Modern Patchwork, and the UK titles." },
+      { name: "SAQA Art Quilt Quarterly (sample issue)", url: "https://www.saqa.com/sites/default/files/publication-pdf/SAQA%20AQQ-20.pdf", note: "A free sample of the art-quilt journal; the rest is subscription." },
+      { name: "Quiltbound podcast: quilt history and community", url: "https://quiltbound.com/blogs/podcast/quilt-history-community-and-how-quilters-have-always-learned-together-with-emily-of-patchwork-revival", note: "How quilters have always learned together, from signature quilts to social media." },
+      { name: "Springfield Quilts: tips and teacher links", url: "https://springfieldquilts.com/tips-and-tricks", note: "Old-school link page to the video teachers: Missouri Star, Jordan Fabrics, Angela Walters, Leah Day, Bonnie Hunter's Quiltville, The Quilt Show." },
+    ],
+  },
+  {
+    title: "Industry, tools, and software",
+    intro: "The companies behind the fabric, batting, thread, and design software.",
+    entries: [
+      { name: "Electric Quilt EQ8", url: "https://electricquilt.com/landing-pages/eq8/", note: "Paid quilt-design software since 1991; thousands of blocks and fabrics. The commercial counterpart to this site's simulator." },
+      { name: "AccuQuilt: barn quilt facts", url: "https://www.accuquilt.com/barnquilt-facts", note: "Die-cutting company, and a useful barn-quilt primer." },
+      { name: "Missouri Star: quilting for a cause", url: "https://www.missouriquiltco.com/blogs/missouri-star-blog/give-love-quilting-for-a-cause-together-we-can-change-the-world-one-stitch-at-a-time", note: "A major quilt shop's charity roundup — action-oriented linking done well." },
+    ],
+  },
 ];
 
 export default function Archive() {
@@ -106,6 +146,20 @@ export default function Archive() {
         </div>
       </section>
     ))}
+
+    <h2>Public images, hosted here</h2>
+    <p className="muted">Eight historic quilt images this archive hosts itself — downloaded from Wikimedia Commons on 21 Dec 2026, each public domain, CC0, or CC BY with credit. No hotlinking: if a museum server goes down, the archive still shows the quilt. Full-size originals and licence details are on each source page.</p>
+    <div className="grid">{ARCHIVE_IMAGES.map((im) => (
+      <figure className="card" key={im.title} style={{ margin: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={im.src} alt={im.title} style={{ width: "100%", height: "auto", borderRadius: 8 }} loading="lazy" />
+        <figcaption>
+          <strong>{im.title}</strong>
+          <p>{im.note}</p>
+          <p className="muted">{im.licence}{im.credit ? ` · ${im.credit}` : ""} · <a href={im.source} target="_blank" rel="noopener noreferrer">Source and licence</a></p>
+        </figcaption>
+      </figure>))}
+    </div>
     <h2>Start here, then go outward</h2>
     <p>New to quilting history? Read the <Link href="/history">timeline</Link>, try a block in the <Link href="/simulator">simulator</Link>, then follow one museum link above and look at a real quilt made before you were born. That loop — story, making, looking — is the whole archive in miniature.</p>
   </>);
