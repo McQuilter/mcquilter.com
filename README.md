@@ -48,8 +48,13 @@ Netlify, Cloudflare Pages, or any static host.
   and the modern Disappearing Nine Patch. Monkey Wrench and
   Rocky Road are deliberately not separate blocks — they are aliases of
   Churn Dash and Drunkard's Path, which are already in the library.
-- `app/history/` — the history of quilting, from ancient padding to the 1971
-  Whitney exhibition and the modern movement, with traditions beyond America.
+- `app/history/` — 36-article history timeline, from ancient padding and the
+  medieval gambeson to the Modern Quilt Guild and quilting online, with
+  traditions beyond America and folklore labelled as folklore.
+- `app/archive/` — the quilting nexus: museums, archives, guilds, shows,
+  modern communities, charity quilting, and public-domain (CC0) image sources,
+  linked outward with access and licence notes. Links checked 2026-12-21;
+  Houston festival recorded as ended 2026.
 - `app/save/` + `app/share/` — how saving to `$XDG_CONFIG/mcquilter`
   and sharing via git pull requests work.
 - `lib/quilts.ts` — the block library (polygons per block).
