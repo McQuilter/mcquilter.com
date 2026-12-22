@@ -70,3 +70,51 @@ th{color:var(--muted);font-weight:600}
 .photo-strip img{width:100%;height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
 .photo-strip figcaption{font-family:system-ui,sans-serif;font-size:.85rem;margin-top:6px}
 @media (max-width:720px){.nexus-hero{padding:28px 20px 20px}}
+/* Vibrant quilt redesign (2026-12-22): the site should look like a quilt,
+   not a brown paper bag. Patchwork strips, jewel colours, stitched seams. */
+:root{--ink:#241a2e;--muted:#5d5470;--paper:#fff8ee;--accent:#c2185b;--accent-deep:#8e0e42;--plum:#6a1b9a;--sage:#00897b;--line:#e6d7f2;--card:#ffffff;
+--q-red:#e53935;--q-orange:#fb8c00;--q-gold:#fdd835;--q-green:#43a047;--q-teal:#00acc1;--q-blue:#1e88e5;--q-purple:#8e24aa;--q-pink:#ec407a}
+body{background:
+  radial-gradient(circle at 15% 0%, rgba(236,64,122,.10), transparent 40%),
+  radial-gradient(circle at 85% 10%, rgba(0,172,193,.10), transparent 40%),
+  radial-gradient(circle at 50% 100%, rgba(253,216,53,.12), transparent 45%),
+  var(--paper)}
+header.site{border-bottom:0;background:#fff;box-shadow:0 2px 10px rgba(36,26,46,.08);position:relative}
+header.site::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+  background:repeating-linear-gradient(90deg,var(--q-red) 0 56px,var(--q-orange) 56px 112px,var(--q-gold) 112px 168px,var(--q-green) 168px 224px,var(--q-teal) 224px 280px,var(--q-blue) 280px 336px,var(--q-purple) 336px 392px,var(--q-pink) 392px 448px);
+  border-top:2px dashed rgba(255,255,255,.85)}
+header.site .brand{background:linear-gradient(90deg,var(--q-red),var(--q-purple),var(--q-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{font-weight:600}
+nav a:hover{color:var(--accent)}
+h1{color:#311b4d}
+h2{border-bottom:0;position:relative;padding-bottom:.45em}
+h2::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:180px;border-radius:3px;
+  background:linear-gradient(90deg,var(--q-red),var(--q-orange),var(--q-gold),var(--q-green),var(--q-teal),var(--q-blue),var(--q-purple),var(--q-pink))}
+.lede{color:#3d2c52}
+.card{border:1px solid var(--line);border-top:6px solid var(--q-pink);box-shadow:0 2px 8px rgba(36,26,46,.08)}
+.grid>.card:nth-child(8n+1),.grid>figure.card:nth-child(8n+1){border-top-color:var(--q-red)}
+.grid>.card:nth-child(8n+2){border-top-color:var(--q-orange)}
+.grid>.card:nth-child(8n+3){border-top-color:var(--q-gold)}
+.grid>.card:nth-child(8n+4){border-top-color:var(--q-green)}
+.grid>.card:nth-child(8n+5){border-top-color:var(--q-teal)}
+.grid>.card:nth-child(8n+6){border-top-color:var(--q-blue)}
+.grid>.card:nth-child(8n+7){border-top-color:var(--q-purple)}
+.grid>.card:nth-child(8n+8){border-top-color:var(--q-pink)}
+button,.btn{background:linear-gradient(135deg,var(--q-pink),var(--q-purple));box-shadow:0 2px 6px rgba(142,36,170,.35)}
+button:hover,.btn:hover{background:linear-gradient(135deg,var(--accent-deep),var(--plum))}
+button.secondary,.btn.secondary{background:#fff;color:#311b4d;border:2px solid var(--q-purple);box-shadow:none}
+button.secondary:hover,.btn.secondary:hover{background:#f3e5f5}
+.callout{background:linear-gradient(135deg,#fff3e0,#fce4ec);border:1px solid var(--q-orange);border-left:8px solid var(--q-orange)}
+.timeline{border-left:4px dashed var(--q-purple)}
+.stats>div{border-top-width:6px}
+.stats>div:nth-child(1){border-top-color:var(--q-red)}
+.stats>div:nth-child(2){border-top-color:var(--q-teal)}
+.stats>div:nth-child(3){border-top-color:var(--q-purple)}
+.stats>div:nth-child(4){border-top-color:var(--q-orange)}
+.stats strong{color:#311b4d}
+footer{border-top:0;position:relative;background:#fff}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
+  background:repeating-linear-gradient(90deg,var(--q-pink) 0 56px,var(--q-purple) 56px 112px,var(--q-blue) 112px 168px,var(--q-teal) 168px 224px,var(--q-green) 224px 280px,var(--q-gold) 280px 336px,var(--q-orange) 336px 392px,var(--q-red) 392px 448px);
+  border-bottom:2px dashed rgba(255,255,255,.85)}
+a{color:#1565c0}
+a:hover{color:var(--accent)}
