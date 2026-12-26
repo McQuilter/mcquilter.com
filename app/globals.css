@@ -118,3 +118,11 @@ footer::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
   border-bottom:2px dashed rgba(255,255,255,.85)}
 a{color:#1565c0}
 a:hover{color:var(--accent)}
+/* Full patchwork background (2026-12-22): go nuts. The whole page sits on a
+   vibrant patchwork quilt; content rides on a stitched cream panel. */
+body{background-color:#8e24aa;background-image:
+  conic-gradient(from 90deg at 50% 50%, var(--q-red) 90deg, var(--q-gold) 90deg 180deg, var(--q-teal) 180deg 270deg, var(--q-pink) 270deg),
+  conic-gradient(from 90deg at 50% 50%, var(--q-blue) 90deg, var(--q-orange) 90deg 180deg, var(--q-purple) 180deg 270deg, var(--q-green) 270deg);
+  background-size:144px 144px,144px 144px;background-position:0 0,72px 72px;background-attachment:fixed}
+main{background:rgba(255,248,238,.97);border:3px dashed rgba(142,36,170,.45);border-radius:18px;box-shadow:0 10px 40px rgba(36,26,46,.35);margin-top:22px;margin-bottom:28px;padding-top:30px}
+@media (max-width:720px){body{background-size:96px 96px,96px 96px;background-position:0 0,48px 48px}main{border-radius:12px;margin-top:14px}}
